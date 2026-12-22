@@ -86,7 +86,13 @@ summary = {"method": method, "cartridge": args.cartridge, "truncate": args.trunc
            "cache_tokens": cache_tokens, "cache_gib": cache_tokens * kv_bytes_per_tok / 2**30,
            "unparsed": sum(r["picked"] is None for r in results)}
 print(json.dumps(summary, indent=1))
-out = args.out or (os.path.splitext(args.cartridge)[0] + ".eval.json" if args.cartridge
-                   else os.path.join(args.data_dir, f"eval_{method}_{args.truncate or args.prefix_tokens or 'full'}.json"))
+if args.out:
+    out = args.out
+elif args.cartridge:
+    out = os.path.splitext(args.cartridge)[0] + ".eval.json"
+else:  # baselines go to $OUT/baselines (set by cluster/env.sh), else next to the data
+    base = os.path.join(os.environ["OUT"], "baselines") if os.environ.get("OUT") else args.data_dir
+    os.makedirs(base, exist_ok=True)
+    out = os.path.join(base, f"longhealth_{method}_{args.truncate or args.prefix_tokens or 'full'}.json")
 json.dump({"summary": summary, "results": results}, open(out, "w"), indent=1)
 print("wrote", out)

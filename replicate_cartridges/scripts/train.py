@@ -183,5 +183,8 @@ for step in range(start_step, args.steps):
     if (step + 1) % args.save_every == 0 or step + 1 == args.steps:
         save(step + 1)
 
+if rank == 0 and os.path.exists(last) and start_step < args.steps:
+    os.remove(last)  # resume state (fp32 + Adam, ~6x a checkpoint) is not needed once training is done
+
 if distributed:
     dist.destroy_process_group()

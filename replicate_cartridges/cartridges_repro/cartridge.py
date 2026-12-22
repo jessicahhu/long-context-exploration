@@ -91,8 +91,10 @@ class Cartridge(nn.Module):
         return 2 * self.num_layers * k.numel() * bytes_per_elem
 
     # ------------------------------------------------------------------ io
-    def save(self, path: str, **meta):
-        torch.save({"state_dict": self.state_dict(), "num_layers": self.num_layers,
+    def save(self, path: str, dtype: torch.dtype = torch.bfloat16, **meta):
+        """Saved in bf16 by default (what serving uses; half the disk of fp32)."""
+        sd = {k: v.to(dtype) for k, v in self.state_dict().items()}
+        torch.save({"state_dict": sd, "num_layers": self.num_layers,
                     "num_frozen": self.num_frozen, "meta": meta}, path)
 
     @classmethod

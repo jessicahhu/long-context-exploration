@@ -67,7 +67,8 @@ def test_save_load_roundtrip(tmp_path):
     cart.save(tmp_path / "c.pt")
     cart2 = Cartridge.load(tmp_path / "c.pt")
     for i in range(cart.num_layers):
-        assert torch.equal(cart.layer_kv(i, torch.float32)[0], cart2.layer_kv(i, torch.float32)[0])
+        for a, b in zip(cart.layer_kv(i, torch.bfloat16), cart2.layer_kv(i, torch.bfloat16)):
+            assert torch.equal(a, b)  # saved in bf16, exact at serving precision
 
 
 def test_topk_loss_equals_kl_with_full_vocab():
