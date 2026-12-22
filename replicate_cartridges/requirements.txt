@@ -1,0 +1,6 @@
+torch>=2.5
+transformers>=4.51,<5
+vllm>=0.8
+accelerate
+huggingface_hub[cli]
+pytest

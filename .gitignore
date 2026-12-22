@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+replicate_cartridges/data/
+replicate_cartridges/outputs/
