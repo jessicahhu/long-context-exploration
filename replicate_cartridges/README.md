@@ -28,7 +28,7 @@ Teacher targets are stored once and reused for every cartridge size and learning
 
 ```bash
 # 1. once, on sc
-git clone <this repo> /nlp/scr/$USER/long-context-exploration
+git clone <this repo>   # anywhere; code is small, data/outputs go to /nlp/scr/$USER
 bash cluster/setup_env.sh
 
 # 2. on scdt (large downloads go there). Llama is gated: run `huggingface-cli login` first.
