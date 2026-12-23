@@ -35,14 +35,15 @@ bash cluster/setup_env.sh
 bash cluster/download.sh                  # weights -> $HF_HOME, LongHealth -> $DATA/longhealth
 
 # 3. on sc: synthetic data + teacher targets (8 GPUs x 8192 = 65k examples ≈ 1000 steps)
-nlprun -q sphinx -g 8 -r 200G -c 32 'bash cluster/synth_and_teacher.sh longhealth 8192'
+nlprun -q sphinx -g 8 -r 200G -c 32 "bash $PWD/cluster/synth_and_teacher.sh longhealth 8192"
 
-# 4. baselines (1 GPU)
-nlprun -q sphinx -g 1 -r 100G -c 16 'source cluster/env.sh && python scripts/eval_longhealth.py --data_dir $DATA/longhealth --icl'
-nlprun -q sphinx -g 1 -r 100G -c 16 'source cluster/env.sh && python scripts/eval_longhealth.py --data_dir $DATA/longhealth --icl --truncate 8192'
+# 4. quick GPU check, then baselines (1 GPU each)
+nlprun -q jag -g 1 -r 40G -c 8 -p standard "bash $PWD/cluster/gpucheck.sh"
+nlprun -q sphinx -g 1 -r 100G -c 16 "bash $PWD/cluster/baseline.sh full"
+nlprun -q sphinx -g 1 -r 100G -c 16 "bash $PWD/cluster/baseline.sh 8192"
 
 # 5. train + eval a cartridge (restartable, so sphinx-lo is fine)
-nlprun -q sphinx -g 8 -r 200G -c 32 'bash cluster/train_and_eval.sh longhealth 2048 lh_p2048 --steps 1000'
+nlprun -q sphinx -g 8 -r 200G -c 32 "bash $PWD/cluster/train_and_eval.sh longhealth 2048 lh_p2048 --steps 1000"
 ```
 
 Paths are set in [cluster/env.sh](cluster/env.sh). `MODEL=meta-llama/Llama-3.1-8B-Instruct bash ...` switches
